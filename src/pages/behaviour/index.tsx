@@ -46,6 +46,7 @@ import {
 import { LoadingSkeleton } from '../../components/ui/LoadingSkeleton';
 import { EmptyState, ErrorState } from '../../components/ui/EmptyState';
 import { useAuth } from '../../contexts/AuthContext';
+import { initialTab } from "../../lib/initialTab";
 
 // ── Shared ────────────────────────────────────────────────────
 const ModalWrapper: React.FC<{ title: string; subtitle?: string; onClose: () => void; size?: 'md'|'lg'|'xl'; footer?: React.ReactNode; children: React.ReactNode }> =
@@ -1408,7 +1409,7 @@ const DEFAULT_MODALS = {
 const BehaviourModule: React.FC = () => {
   const { canAccess } = useAuth();
   const visibleTabs = TABS.filter(tab => canAccess("behaviour:view", tab.key));
-  const [activeTab, setActiveTab] = useState<TabKey>(() => visibleTabs[0]?.key ?? 'dashboard');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => initialTab(visibleTabs.map(t => t.key), visibleTabs[0]?.key ?? 'dashboard'));
   const [modals, setModals] = useState(DEFAULT_MODALS);
   const [selectedData, setSelectedData] = useState<any>(null);
 

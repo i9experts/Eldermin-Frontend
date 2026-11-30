@@ -69,6 +69,9 @@ export type Permission =
   // Apps / Marketplace
   | 'apps:view'
   | 'apps:manage'
+  // Report Center & custom report builder (which datasets a role can
+  // query is decided server-side, per dataset and field)
+  | 'reports:view'
   // Report Templates
   | 'report-templates:view'
   | 'report-templates:manage'
@@ -87,6 +90,7 @@ export type Permission =
 // Map each role to the set of permissions it has
 export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   [UserRole.SuperAdmin]: [
+    'reports:view',
     'dashboard:view',
     'institution:view', 'institution:manage',
     'governance:view', 'governance:manage',
@@ -121,6 +125,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   // this went unnoticed through extensive prior QA). Full owner-level
   // access, matching Admin.
   institution_owner: [
+    'reports:view',
     'dashboard:view',
     'institution:view', 'institution:manage',
     'governance:view', 'governance:manage',
@@ -143,6 +148,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'events:view', 'events:manage',
   ],
   [UserRole.Admin]: [
+    'reports:view',
     'dashboard:view',
     'institution:view', 'institution:manage',
     'governance:view', 'governance:manage',
@@ -165,6 +171,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'events:view', 'events:manage',
   ],
   [UserRole.Principal]: [
+    'reports:view',
     'dashboard:view',
     'institution:view',
     'governance:view',
@@ -203,6 +210,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'attendance:self',
   ],
   [UserRole.FinanceOfficer]: [
+    'reports:view',
     'dashboard:view',
     'finance:view', 'finance:manage',
     'procurement:view', 'procurement:manage',
@@ -212,6 +220,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'events:view', 'events:manage',
   ],
   [UserRole.HROfficer]: [
+    'reports:view',
     'dashboard:view',
     'hr:view', 'hr:manage',
     'teaching:view',

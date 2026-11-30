@@ -24,6 +24,7 @@ import { buildModuleTourSteps } from '../../components/tour/moduleTourSteps';
 import { Button } from '../../components/ui/button';
 import organizationService from '../../services/organization.service';
 import { useAuth } from '../../contexts/AuthContext';
+import { initialTab } from "../../lib/initialTab";
 
 // ============================================================
 // AI INSIGHTS TAB
@@ -300,7 +301,7 @@ type TabKey = typeof TABS[number]['key'];
 const AnalyticsDashboard: React.FC = () => {
   const { canAccess } = useAuth();
   const visibleTabs = TABS.filter(tab => canAccess("analytics:view", tab.key));
-  const [activeTab, setActiveTab] = useState<TabKey>(() => visibleTabs[0]?.key ?? 'overview');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => initialTab(visibleTabs.map(t => t.key), visibleTabs[0]?.key ?? 'overview'));
   const [academicYear, setAcademicYear] = useState('');
 
   // Was hardcoded to the literal '2025-26' (with only that and '2024-25'

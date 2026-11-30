@@ -36,6 +36,7 @@ import {
   PieChart, Pie, Cell,
   XAxis, YAxis, CartesianGrid, Tooltip, Legend, ResponsiveContainer,
 } from "recharts";
+import { initialTab } from "../../lib/initialTab";
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 type HRTab =
@@ -10621,7 +10622,7 @@ function SettingsTab({ setTab }: { setTab: (t: HRTab) => void }) {
 export default function HRPage() {
   const { canAccess } = useAuth();
   const visibleTabs = TABS.filter(t => canAccess("hr:view", t.id));
-  const [active, setActive] = useState<HRTab>(() => visibleTabs[0]?.id ?? "dashboard");
+  const [active, setActive] = useState<HRTab>(() => initialTab(visibleTabs.map(t => t.id), visibleTabs[0]?.id ?? "dashboard"));
 
   const renderTab = () => {
     // Defense in depth beyond just hiding the tab button below - covers a

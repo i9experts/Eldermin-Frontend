@@ -8,7 +8,7 @@ import {
   ChevronRight, BarChart2, Globe, Settings, Wand2, LayoutGrid, LayoutTemplate,
   Contact, MessageSquare, UserCog, ScrollText, Bell, KeyRound, Sprout, X,
   CalendarCheck2, CalendarClock, IdCard, CalendarDays, Ticket, Award, Handshake, Smartphone,
-  Home,
+  Home, FileBarChart,
 } from 'lucide-react'
 import { useAuth } from '@/contexts/AuthContext'
 import { Permission } from '@/types/roles'
@@ -119,6 +119,8 @@ export const navGroups: NavGroup[] = [
     label: 'Intelligence',
     items: [
       { label: 'Analytics & Intelligence', href: '/analytics', icon: BarChart2, permission: 'analytics:view', moduleId: 'analytics' },
+      // Every report in one place, plus the custom report builder.
+      { label: 'Reports',                  href: '/reports',   icon: FileBarChart, permission: 'reports:view' },
       // Apps & Modules is the module marketplace itself — must stay visible
       // regardless of which modules are active, otherwise an admin could
       // never discover/request a module that isn't already enabled.

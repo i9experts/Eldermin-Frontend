@@ -49,6 +49,7 @@ const ProfilePage = lazy(() => import('./pages/profile/index'))
 const RolesPage = lazy(() => import('./pages/roles/index'))
 const UnauthorizedPage = lazy(() => import('./pages/UnauthorizedPage'))
 const SetupWizard = lazy(() => import('@/pages/setup-wizard/index'))
+const ReportsPage = lazy(() => import('@/pages/reports/index'))
 const ReportTemplatesList = lazy(() => import('@/pages/report-templates/index'))
 const ReportTemplatesDesigner = lazy(() => import('@/pages/report-templates/designer'))
 const IdCardTemplatesPage = lazy(() => import('@/pages/id-card-templates/index'))
@@ -320,6 +321,11 @@ export default function App() {
               <Route path="/library/*" element={
                 <ProtectedRoute permission="academics:view" module="library" moduleName="Library">
                   <AcademicsPage />
+                </ProtectedRoute>
+              } />
+              <Route path="/reports" element={
+                <ProtectedRoute permission="reports:view">
+                  <ReportsPage />
                 </ProtectedRoute>
               } />
               <Route path="/report-templates" element={

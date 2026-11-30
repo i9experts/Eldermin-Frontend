@@ -40,6 +40,7 @@ import AuditTab from "./AuditTab";
 import PreferencesTab from "./PreferencesTab";
 import DataMigrationTab from "./migration/DataMigrationTab";
 import PromotionTab from "./PromotionTab";
+import { initialTab } from "../../lib/initialTab";
 import type { TabSection } from "./shared";
 
 const TABS: { id: TabSection; label: string; icon: LucideIcon }[] = [
@@ -68,7 +69,7 @@ export default function InstitutionSetup() {
   // bulk - admins only (the server enforces the same list).
   const isImportAdmin = ["super_admin", "institution_owner", "admin", "principal"].includes(String(user?.role || ""));
   const visibleTabs = TABS.filter(t => canAccess("institution:view", t.id) && (!["migration", "promotion"].includes(t.id) || isImportAdmin));
-  const [active, setActive] = useState<TabSection>(() => visibleTabs[0]?.id ?? "dashboard");
+  const [active, setActive] = useState<TabSection>(() => initialTab(visibleTabs.map(t => t.id), visibleTabs[0]?.id ?? "dashboard"));
   // openModal tracks which tab should auto-open its modal on next mount
   const [openModal, setOpenModal] = useState<TabSection | null>(null);
   const [campusInstitutionFilter, setCampusInstitutionFilter] = useState<string | null>(null);

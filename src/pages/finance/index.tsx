@@ -33,6 +33,7 @@ import { TabBar } from "../../components/layout/TabBar";
 import AccountingIntegrationsTab from "./accounting/AccountingIntegrationsTab";
 import ModuleTourButton from "../../components/tour/ModuleTourButton";
 import { buildFinanceTourSteps } from "./financeTourSteps";
+import { initialTab } from "../../lib/initialTab";
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 type FinTab =
@@ -9971,7 +9972,7 @@ export default function FinancePage() {
   // before, since canAccess() falls back to the module-wide grant for them.
   const { canAccess } = useAuth();
   const visibleTabs = TABS.filter(t => canAccess("finance:view", t.id));
-  const [active, setActive] = useState<FinTab>(() => visibleTabs[0]?.id ?? "dashboard");
+  const [active, setActive] = useState<FinTab>(() => initialTab(visibleTabs.map(t => t.id), visibleTabs[0]?.id ?? "dashboard"));
 
   // Lands here after the QuickBooks OAuth redirect (see
   // AccountingIntegrationsController's public /quickbooks/callback route,
