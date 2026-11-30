@@ -15,6 +15,7 @@ import {
   CalendarRange,
   Key,
   Settings,
+  DatabaseZap,
 } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { ModuleHeader } from "../../components/layout/ModuleHeader";
@@ -37,6 +38,7 @@ import MeetingsTab from "./MeetingsTab";
 import WorkflowsTab from "./WorkflowsTab";
 import AuditTab from "./AuditTab";
 import PreferencesTab from "./PreferencesTab";
+import DataMigrationTab from "./migration/DataMigrationTab";
 import type { TabSection } from "./shared";
 
 const TABS: { id: TabSection; label: string; icon: LucideIcon }[] = [
@@ -55,11 +57,15 @@ const TABS: { id: TabSection; label: string; icon: LucideIcon }[] = [
   { id: "workflows",    label: "Workflows",    icon: GitBranch       },
   { id: "audit",        label: "Audit Logs",   icon: BarChart2       },
   { id: "preferences",  label: "Preferences",  icon: Settings        },
+  { id: "migration",    label: "Data Migration", icon: DatabaseZap  },
 ];
 
 export default function InstitutionSetup() {
-  const { canAccess } = useAuth();
-  const visibleTabs = TABS.filter(t => canAccess("institution:view", t.id));
+  const { canAccess, user } = useAuth();
+  // Data Migration writes fees, staff and marks in bulk - admins only (the
+  // server enforces the same list).
+  const isImportAdmin = ["super_admin", "institution_owner", "admin", "principal"].includes(String(user?.role || ""));
+  const visibleTabs = TABS.filter(t => canAccess("institution:view", t.id) && (t.id !== "migration" || isImportAdmin));
   const [active, setActive] = useState<TabSection>(() => visibleTabs[0]?.id ?? "dashboard");
   // openModal tracks which tab should auto-open its modal on next mount
   const [openModal, setOpenModal] = useState<TabSection | null>(null);
@@ -108,6 +114,7 @@ export default function InstitutionSetup() {
       case "workflows":    return <WorkflowsTab />;
       case "audit":        return <AuditTab />;
       case "preferences":  return <PreferencesTab />;
+      case "migration":    return <DataMigrationTab />;
     }
   };
 
