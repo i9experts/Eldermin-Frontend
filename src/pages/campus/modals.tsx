@@ -189,7 +189,7 @@ export function Modal({ title, children, onClose, wide = false }: {
 }
 
 // ─── FORM HELPERS ─────────────────────────────────────────────────────────────
-function FL({ label, required, children, span }: { label: string; required?: boolean; children: React.ReactNode; span?: boolean }) {
+export function FL({ label, required, children, span }: { label: string; required?: boolean; children: React.ReactNode; span?: boolean }) {
   return (
     <div className={span ? "col-span-2" : ""}>
       <label className="block text-xs font-semibold text-slate-600 mb-1">{label}{required && <span className="text-red-500 ml-0.5">*</span>}</label>
@@ -197,9 +197,9 @@ function FL({ label, required, children, span }: { label: string; required?: boo
     </div>
   );
 }
-const IC = "w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0C447C]";
-const RC = "w-full px-3 py-2 text-sm border border-slate-100 rounded-lg bg-slate-50 text-slate-500";
-function SC({ onSave, onClose, saveLabel }: { onSave: () => void; onClose: () => void; saveLabel: string }) {
+export const IC = "w-full px-3 py-2 text-sm border border-slate-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0C447C]";
+export const RC = "w-full px-3 py-2 text-sm border border-slate-100 rounded-lg bg-slate-50 text-slate-500";
+export function SC({ onSave, onClose, saveLabel }: { onSave: () => void; onClose: () => void; saveLabel: string }) {
   return (
     <div className="flex gap-2 mt-4">
       <button onClick={onClose} className="flex-1 py-2 text-sm border border-slate-200 rounded-lg hover:bg-slate-50 text-slate-600 font-medium">Cancel</button>
@@ -376,13 +376,13 @@ export function VehicleModal({ mode, data, nextId, onSave, onClose }: {
 // here.
 export interface HostelAllocationEditData {
   _apiId: string; roll: string; name: string; block: string; room: string;
-  bed: string; checkIn: string; warden: string; status: string; notes?: string;
+  bed: string; checkIn: string; warden: string; status: string; notes?: string; monthlyFee?: number;
 }
 export function HostelModal({ mode, data, blocks, rooms, selectedBlockId, onSelectBlock, onSave, onClose, saving }: {
   mode: "create" | "edit";
   data?: HostelAllocationEditData;
   blocks: { _id: string; name: string }[];
-  rooms: { _id: string; roomNumber: string; capacity: number; occupancy: number }[];
+  rooms: { _id: string; roomNumber: string; capacity: number; occupancy: number; monthlyFee?: number }[];
   selectedBlockId: string;
   onSelectBlock: (blockId: string) => void;
   onSave: (payload: any) => void;
@@ -396,6 +396,8 @@ export function HostelModal({ mode, data, blocks, rooms, selectedBlockId, onSele
   const [bedNumber, setBedNumber] = useState(data?.bed ?? "");
   const [status, setStatus] = useState(data?.status ?? "Active");
   const [notes, setNotes] = useState(data?.notes ?? "");
+  const [monthlyFee, setMonthlyFee] = useState(data?.monthlyFee != null ? String(data.monthlyFee) : "");
+  const feeValue = monthlyFee === "" ? undefined : Math.max(0, Number(monthlyFee) || 0);
 
   const availableRooms = rooms.filter(r => r.occupancy < r.capacity);
 
@@ -409,10 +411,11 @@ export function HostelModal({ mode, data, blocks, rooms, selectedBlockId, onSele
             <select value={status} onChange={e=>setStatus(e.target.value)} className={IC}>{["Active","Checked Out","On Leave","Suspended"].map(s=><option key={s}>{s}</option>)}</select>
           </FL>
           <FL label="Bed Number"><input value={bedNumber} onChange={e=>setBedNumber(e.target.value)} className={IC} placeholder="e.g. Bed 1"/></FL>
+          <FL label="Monthly Fee (PKR)"><input type="number" min="0" value={monthlyFee} onChange={e=>setMonthlyFee(e.target.value)} className={IC}/></FL>
           <FL label="Notes" span><input value={notes} onChange={e=>setNotes(e.target.value)} className={IC} placeholder="Optional"/></FL>
         </div>
         <p className="text-[11px] text-slate-400 mb-3">To move this student to a different room, vacate this allocation and allocate a new bed.</p>
-        <SC saveLabel={saving ? "Saving…" : "Save Changes"} onSave={()=>onSave({ status, bedNumber, notes })} onClose={onClose}/>
+        <SC saveLabel={saving ? "Saving…" : "Save Changes"} onSave={()=>onSave({ status, bedNumber, notes, monthlyFee: feeValue })} onClose={onClose}/>
       </Modal>
     );
   }
@@ -424,7 +427,7 @@ export function HostelModal({ mode, data, blocks, rooms, selectedBlockId, onSele
           <StudentSelect value={studentId} onChange={(id, student) => {
             setStudentId(id);
             setStudentLabel(student ? `${student.firstName || ""} ${student.lastName || ""}`.trim() : id);
-            setGrade(student?.grade ?? "");
+            setGrade(student?.currentGrade ?? student?.grade ?? "");
           }}/>
         </FL>
         <FL label="Block *" required>
@@ -439,16 +442,18 @@ export function HostelModal({ mode, data, blocks, rooms, selectedBlockId, onSele
           ) : availableRooms.length === 0 ? (
             <input value="No available rooms in this block" readOnly className={RC}/>
           ) : (
-            <select value={roomId} onChange={e=>setRoomId(e.target.value)} className={IC}>
+            <select value={roomId} onChange={e=>{ setRoomId(e.target.value); const r = rooms.find(x=>x._id===e.target.value); setMonthlyFee(r?.monthlyFee != null ? String(r.monthlyFee) : ""); }} className={IC}>
               <option value="">Select a room</option>
-              {availableRooms.map(r=><option key={r._id} value={r._id}>{r.roomNumber} ({r.occupancy}/{r.capacity} occupied)</option>)}
+              {availableRooms.map(r=><option key={r._id} value={r._id}>{r.roomNumber} ({r.occupancy}/{r.capacity} occupied){r.monthlyFee ? ` · PKR ${r.monthlyFee.toLocaleString()}` : ""}</option>)}
             </select>
           )}
         </FL>
         <FL label="Bed Number"><input value={bedNumber} onChange={e=>setBedNumber(e.target.value)} className={IC} placeholder="e.g. Bed 1"/></FL>
+        <FL label="Monthly Fee (PKR)"><input type="number" min="0" value={monthlyFee} onChange={e=>setMonthlyFee(e.target.value)} className={IC} placeholder={roomId ? "" : "Select a room"}/></FL>
       </div>
+      <p className="text-[11px] text-slate-400 mb-1">The room's fee is filled in for you. Change it for a discount, or set 0 to waive it.</p>
       <SC saveLabel={saving ? "Allocating…" : "Allocate Bed"} onSave={()=>onSave({
-        studentId, studentName: studentLabel, grade, blockId: selectedBlockId, roomId, bedNumber,
+        studentId, studentName: studentLabel, grade, blockId: selectedBlockId, roomId, bedNumber, monthlyFee: feeValue,
       })} onClose={onClose}/>
     </Modal>
   );

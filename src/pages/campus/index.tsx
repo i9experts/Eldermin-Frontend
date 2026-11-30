@@ -31,6 +31,7 @@ import {
   useMaintenance, useCreateMaintenance, useUpdateMaintenance, useUpdateMaintenanceStatus,
 } from "../../hooks/useCampus";
 import { StudentSelect } from "../../components/ui/StudentSelect";
+import { RoutesCard, BillingNote, BlockModal, BlockRoomsModal, pkr } from "./TransportHostelSetup";
 import { getCurrentAcademicYear } from "../../lib/academicYear";
 import { CampusDropdown } from "../teaching/tabs/shared";
 import { useAuth } from "../../contexts/AuthContext";
@@ -596,6 +597,8 @@ function TransportTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]
         )}
         <Pagination total={total} showing={list.length} page={page} pages={pages} limit={limit} onPageChange={setPage} onLimitChange={l => { setLimit(l); setPage(1); }}/>
       </Card>
+      <BillingNote what="transport" />
+      <RoutesCard campusId={campusId} toast={toast} />
       {modal && <VehicleModal mode={modal.type} data={modal.data} nextId={next} onSave={save} onClose={() => setModal(null)}/>}
     </div>
   );
@@ -609,6 +612,8 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
   const [modalBlockId, setModalBlockId] = useState("");
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(20);
+  const [addBlock, setAddBlock] = useState(false);
+  const [roomsOf, setRoomsOf] = useState<any | null>(null);
 
   const { data: blocksData } = useHostelBlocks({ campusId: campusId || undefined });
   const { data: allocData, isLoading } = useHostelAllocations({ status: "active", campusId: campusId || undefined, page, limit });
@@ -619,10 +624,10 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
 
   const blocks: any[] = Array.isArray(blocksData) ? blocksData : [];
   const blockById = (id: string) => blocks.find((b: any) => b._id === id);
-  const modalRooms: { _id: string; roomNumber: string; capacity: number; occupancy: number }[] =
-    (modalBlockId && Array.isArray(roomsData) ? roomsData : []).map((r: any) => ({ _id: r._id, roomNumber: r.roomNumber, capacity: r.capacity, occupancy: r.occupancy }));
+  const modalRooms: { _id: string; roomNumber: string; capacity: number; occupancy: number; monthlyFee?: number }[] =
+    (modalBlockId && Array.isArray(roomsData) ? roomsData : []).map((r: any) => ({ _id: r._id, roomNumber: r.roomNumber, capacity: r.capacity, occupancy: r.occupancy, monthlyFee: r.monthlyFee }));
 
-  const rows: (HostelAllocation & { _apiId: string; notes?: string })[] = ((allocData as any)?.data ?? []).map((a: any) => ({
+  const rows: (HostelAllocation & { _apiId: string; notes?: string; monthlyFee?: number })[] = ((allocData as any)?.data ?? []).map((a: any) => ({
     _apiId:   a._id,
     roll:     a.studentName ?? a._id?.slice(-6) ?? "—",
     name:     a.studentName ?? "—",
@@ -633,6 +638,7 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
     warden:   blockById(a.blockId)?.wardenName ?? "—",
     status:   a.status === "active" ? "Active" : (a.status ?? "—"),
     notes:    a.notes ?? "",
+    monthlyFee: a.monthlyFee ?? 0,
   }));
 
   const meta = (allocData as any)?.meta ?? {};
@@ -666,6 +672,7 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
       roomId:       payload.roomId,
       roomNumber:   modalRooms.find(r => r._id === payload.roomId)?.roomNumber ?? "",
       bedNumber:    payload.bedNumber,
+      monthlyFee:   payload.monthlyFee,
       checkInDate:  new Date().toISOString(),
       academicYear: getCurrentAcademicYear(),
       campusId: campusId || undefined,
@@ -683,6 +690,11 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
         <KPI icon={Calendar}      label="Available"    value={String(availableBeds)} color="#EF9F27"/>
         <KPI icon={AlertTriangle} label="Blocks"       value={String(blocks.length)} color="#8b5cf6"/>
       </div>
+      <BillingNote what="hostel" />
+      <div className="flex items-center justify-between">
+        <p className="text-sm font-semibold text-slate-700">Blocks</p>
+        <Btn onClick={() => setAddBlock(true)}><Plus size={12}/>Add Block</Btn>
+      </div>
       {blocks.length > 0 ? (
         <div className="grid grid-cols-3 gap-4">
           {blocks.map((b: any, i: number) => {
@@ -696,13 +708,17 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
                 </div>
                 <ProgBar pct={pct} color={colors[i%3]}/>
                 <div className="flex justify-between mt-3 text-xs text-slate-500"><span>{b.occupiedBeds} occupied</span><span>{b.totalBeds - b.occupiedBeds} available</span></div>
+                <div className="flex items-center justify-between mt-3 pt-3 border-t border-slate-100">
+                  <span className="text-xs text-slate-400">{b.totalRooms ?? 0} rooms · {b.totalBeds ?? 0} beds</span>
+                  <Btn onClick={() => setRoomsOf(b)}><DoorOpen size={12}/>Rooms</Btn>
+                </div>
               </Card>
             );
           })}
         </div>
       ) : (
         <div className="p-10 text-center text-slate-400 bg-slate-50 rounded-xl border border-slate-100">
-          No hostel blocks set up yet{campusId ? " for this campus" : ""}.
+          No hostel blocks set up yet{campusId ? " for this campus" : ""}. Click <b>Add Block</b>, then add its rooms and beds.
         </div>
       )}
       <Card>
@@ -712,7 +728,7 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
         }/>
         {isLoading ? <Spinner /> : (
           <div className="overflow-x-auto"><table className="w-full">
-            <THead cols={["Student Name","Block","Room","Bed","Check-In","Status","Actions"]}/>
+            <THead cols={["Student Name","Block","Room","Bed","Check-In","Monthly Fee","Status","Actions"]}/>
             <tbody>
               {rows.length === 0 ? <EmptyState message="No hostel allocations yet" /> : rows.map(s => (
                 <tr key={s._apiId} className="border-t border-slate-50 hover:bg-slate-50">
@@ -721,6 +737,7 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
                   <td className="px-4 py-3 text-xs font-mono text-slate-500">{s.room}</td>
                   <td className="px-4 py-3 text-xs text-slate-600">{s.bed}</td>
                   <td className="px-4 py-3 text-xs text-slate-500">{s.checkIn}</td>
+                  <td className="px-4 py-3 text-xs text-slate-700 whitespace-nowrap">{s.monthlyFee ? pkr(s.monthlyFee) : <span className="text-slate-400">Waived</span>}</td>
                   <td className="px-4 py-3"><Badge v="green">{s.status}</Badge></td>
                   <td className="px-4 py-3"><div className="flex gap-1">
                     <IconBtn icon={Edit2}  title="Edit"   color="hover:text-amber-600 hover:bg-amber-50" onClick={() => openEdit(s)}/>
@@ -743,6 +760,8 @@ function HostelTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) =
         saving={allocate.isPending || updateAlloc.isPending}
         onSave={save}
         onClose={() => setModal(null)}/>}
+      {addBlock && <BlockModal campusId={campusId} toast={toast} onClose={() => setAddBlock(false)}/>}
+      {roomsOf && <BlockRoomsModal block={roomsOf} toast={toast} onClose={() => setRoomsOf(null)}/>}
       {conf  && <ConfirmDialog title="Vacate Bed" message={`Remove allocation for ${conf.roll}?`} confirmLabel="Vacate"
         onConfirm={() => {
           checkOut.mutate(conf._apiId, {

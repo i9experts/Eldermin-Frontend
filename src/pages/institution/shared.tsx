@@ -16,7 +16,9 @@ export type TabSection =
   | "meetings"
   | "workflows"
   | "audit"
-  | "preferences";
+  | "preferences"
+  | "migration"
+  | "promotion";
 
 export type BtnVariant = "primary" | "secondary" | "danger" | "ghost" | "success";
 

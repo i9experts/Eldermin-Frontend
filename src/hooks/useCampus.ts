@@ -92,6 +92,26 @@ export const useCreateRoute = () => {
   });
 };
 
+export const useUpdateRoute = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: ({ id, data }: { id: string; data: any }) => api.updateRoute(id, data),
+    onSuccess: () => qc.invalidateQueries({ queryKey: ['campus', 'routes'] }),
+  });
+};
+
+export const useRemoveTransport = () => {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: (id: string) => api.removeTransport(id),
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['campus', 'routes'] });
+      qc.invalidateQueries({ queryKey: ['campus', 'route-students'] });
+      qc.invalidateQueries({ queryKey: ['campus', 'dashboard'] });
+    },
+  });
+};
+
 export const useRouteStudents = (routeId: string) =>
   useQuery({
     queryKey: ['campus', 'route-students', routeId],
@@ -105,6 +125,7 @@ export const useAllocateTransport = () => {
     mutationFn: api.allocateTransport,
     onSuccess: () => {
       qc.invalidateQueries({ queryKey: ['campus', 'routes'] });
+      qc.invalidateQueries({ queryKey: ['campus', 'route-students'] });
       qc.invalidateQueries({ queryKey: ['campus', 'dashboard'] });
     },
   });
@@ -129,7 +150,11 @@ export const useCreateHostelRoom = () => {
   const qc = useQueryClient();
   return useMutation({
     mutationFn: api.createRoom,
-    onSuccess: () => qc.invalidateQueries({ queryKey: ['campus', 'hostel-rooms'] }),
+    // Adding a room also adds its beds to the block's totals.
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['campus', 'hostel-rooms'] });
+      qc.invalidateQueries({ queryKey: ['campus', 'hostel-blocks'] });
+    },
   });
 };
 

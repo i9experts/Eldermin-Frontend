@@ -64,6 +64,8 @@ export const getRouteStudents = (routeId: string) =>
   api.get(`/transport/routes/${routeId}/students`).then(r => r.data);
 export const allocateTransport = (data: any) =>
   api.post('/transport/students', data).then(r => r.data);
+export const removeTransport = (id: string) =>
+  api.delete(`/transport/students/${id}`).then(r => r.data);
 
 // Hostel — Blocks
 export const fetchBlocks = (params?: any) =>
