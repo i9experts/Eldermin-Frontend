@@ -4,6 +4,7 @@ import { Card, FormField, FSelect, Btn } from "./shared";
 import { useOrgProfile, useUpdateProfile } from "../../hooks/useOrganization";
 import { formatDate, formatDateShort, type DateFormatPreference } from "../../utils/date";
 import { formatHijri } from "../../utils/hijri";
+import SmsSettingsCard from "./SmsSettingsCard";
 
 const DATE_FORMAT_VALUES: DateFormatPreference[] = ["DD/MM/YYYY", "MM/DD/YYYY"];
 
@@ -109,6 +110,8 @@ export default function PreferencesTab() {
           {updateProfile.isPending ? "Saving…" : "Save Changes"}
         </Btn>
       </div>
+
+      <SmsSettingsCard />
     </div>
   );
 }
