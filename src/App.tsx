@@ -50,6 +50,8 @@ const RolesPage = lazy(() => import('./pages/roles/index'))
 const UnauthorizedPage = lazy(() => import('./pages/UnauthorizedPage'))
 const SetupWizard = lazy(() => import('@/pages/setup-wizard/index'))
 const ReportsPage = lazy(() => import('@/pages/reports/index'))
+const StudentPortalPage = lazy(() => import('@/pages/student-portal/index'))
+const StaffLayout = lazy(() => import('@/components/layout/StaffLayout'))
 const ReportTemplatesList = lazy(() => import('@/pages/report-templates/index'))
 const ReportTemplatesDesigner = lazy(() => import('@/pages/report-templates/designer'))
 const IdCardTemplatesPage = lazy(() => import('@/pages/id-card-templates/index'))
@@ -128,7 +130,10 @@ export default function App() {
                 same reasoning as /setup-wizard: a tablet propped at a gate
                 needs a fullscreen scan target, not the admin sidebar. */}
             <Route path="/events/:id/kiosk" element={<EventKioskPage />} />
-            <Route element={<Layout />}>
+            {/* Student portal - a student's own login. Outside <Layout>: students
+                never see the staff sidebar (StaffLayout sends them here). */}
+            <Route path="/student" element={<StudentPortalPage />} />
+            <Route element={<StaffLayout />}>
               <Route path="/dashboard" element={<HomeDashboard />} />
               <Route path="/profile" element={<ProfilePage />} />
               {/* Help content, open to any authenticated user - no permission gate,

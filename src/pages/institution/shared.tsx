@@ -18,7 +18,8 @@ export type TabSection =
   | "audit"
   | "preferences"
   | "migration"
-  | "promotion";
+  | "promotion"
+  | "studentLogins";
 
 export type BtnVariant = "primary" | "secondary" | "danger" | "ghost" | "success";
 
