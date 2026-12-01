@@ -70,8 +70,13 @@ export default function InstitutionSetup() {
   const { canAccess, user } = useAuth();
   // Data Migration and Year-End Promotion change records school-wide in
   // bulk - admins only (the server enforces the same list).
-  const isImportAdmin = ["super_admin", "institution_owner", "admin", "principal"].includes(String(user?.role || ""));
-  const visibleTabs = TABS.filter(t => canAccess("institution:view", t.id) && (!["migration", "promotion", "studentLogins"].includes(t.id) || isImportAdmin));
+  const role = String(user?.role || "");
+  const isImportAdmin = ["super_admin", "institution_owner", "admin", "principal"].includes(role);
+  // Student Logins follows the server's STUDENTS_WRITE_ROLES, which also includes vice principals.
+  const canManageStudentLogins = isImportAdmin || role === "vice_principal";
+  const visibleTabs = TABS.filter(t => canAccess("institution:view", t.id)
+    && (!["migration", "promotion"].includes(t.id) || isImportAdmin)
+    && (t.id !== "studentLogins" || canManageStudentLogins));
   const [active, setActive] = useState<TabSection>(() => initialTab(visibleTabs.map(t => t.id), visibleTabs[0]?.id ?? "dashboard"));
   // openModal tracks which tab should auto-open its modal on next mount
   const [openModal, setOpenModal] = useState<TabSection | null>(null);
