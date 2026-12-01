@@ -43,6 +43,7 @@ import { ModuleHeader } from "../../components/layout/ModuleHeader";
 import { TabBar } from "../../components/layout/TabBar";
 import ModuleTourButton from "../../components/tour/ModuleTourButton";
 import { buildModuleTourSteps } from "../../components/tour/moduleTourSteps";
+import { initialTab } from "../../lib/initialTab";
 
 const PIE_COLORS = ["#0C447C","#059669","#d97706","#7c3aed","#dc2626"];
 
@@ -1165,7 +1166,7 @@ function ReportsTab({ toast }: { toast: (msg: string, type?: ToastItem["type"]) 
 export default function ProcurementPage() {
   const { canAccess } = useAuth();
   const visibleTabs = TABS.filter(t => canAccess("procurement:view", t.id));
-  const [tab, setTab] = useState<ProcTab>(() => visibleTabs[0]?.id ?? "dashboard");
+  const [tab, setTab] = useState<ProcTab>(() => initialTab(visibleTabs.map(t => t.id), visibleTabs[0]?.id ?? "dashboard"));
   const { toasts, toast } = useToast();
 
   const { data: summaryData } = useInventorySummary();

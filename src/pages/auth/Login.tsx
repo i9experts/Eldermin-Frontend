@@ -1,6 +1,6 @@
 import { useState, useEffect } from 'react'
 import { useNavigate } from 'react-router-dom'
-import { Eye, EyeOff, Lock, Mail, X, ArrowRight, HelpCircle } from 'lucide-react'
+import { Eye, EyeOff, Lock, Mail, X, ArrowRight, HelpCircle, School, IdCard } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Input } from '@/components/ui/input'
 import toast from 'react-hot-toast'
@@ -21,7 +21,11 @@ export default function Login() {
   const [forgotEmail, setForgotEmail] = useState('')
   const [forgotLoading, setForgotLoading] = useState(false)
   const [forgotSent, setForgotSent] = useState(false)
-  const { login, loginWithToken } = useAuth()
+  // Students sign in with school code + Student ID instead of an email.
+  const [mode, setMode] = useState<'staff' | 'student'>(() => (localStorage.getItem('loginMode') === 'student' ? 'student' : 'staff'))
+  const [schoolCode, setSchoolCode] = useState(() => localStorage.getItem('studentSchoolCode') || '')
+  const [studentLoginId, setStudentLoginId] = useState('')
+  const { login, loginWithToken, loginStudent } = useAuth()
   const navigate = useNavigate()
 
   useEffect(() => {
@@ -49,8 +53,23 @@ export default function Login() {
     e.preventDefault()
     setError('')
     setLoading(true)
+    if (mode === 'student') {
+      try {
+        await loginStudent(schoolCode.trim(), studentLoginId.trim(), password)
+        localStorage.setItem('studentSchoolCode', schoolCode.trim())
+        localStorage.setItem('loginMode', 'student')
+        navigate('/student')
+      } catch (err: any) {
+        const message = err.response?.data?.message || 'Invalid school code, Student ID or password'
+        setError(Array.isArray(message) ? 'Check your school code, Student ID and password' : message)
+      } finally {
+        setLoading(false)
+      }
+      return
+    }
     try {
       const { role } = await login(email, password)
+      localStorage.removeItem('loginMode')
       if (rememberMe) localStorage.setItem('rememberedEmail', email)
       else localStorage.removeItem('rememberedEmail')
       toast.success('Welcome back!')
@@ -58,7 +77,7 @@ export default function Login() {
       // Portal (its own session, see AuthContext.login) - not the regular
       // school dashboard, which would otherwise render empty/zeroed-out
       // since these accounts have no school Tenant at all.
-      navigate(role === 'reseller_admin' || role === 'reseller_support' ? '/partner' : '/dashboard')
+      navigate(role === 'reseller_admin' || role === 'reseller_support' ? '/partner' : role === 'student' ? '/student' : '/dashboard')
     } catch (err: any) {
       const message = err.response?.data?.message || 'Invalid credentials'
       setError(message)
@@ -119,7 +138,16 @@ export default function Login() {
         <div className="flex-1 flex items-center justify-center">
           <div className="w-full max-w-sm py-6">
             <h2 className="text-3xl font-bold text-gray-900">Welcome back</h2>
-            <p className="text-sm text-gray-500 mt-1.5 mb-8">Sign in to your school workspace.</p>
+            <p className="text-sm text-gray-500 mt-1.5 mb-6">{mode === 'student' ? 'Sign in to your student portal.' : 'Sign in to your school workspace.'}</p>
+
+            <div role="tablist" aria-label="Who is signing in" className="grid grid-cols-2 gap-1 p-1 mb-6 bg-gray-100 rounded-xl text-sm font-semibold">
+              {(['staff', 'student'] as const).map((m) => (
+                <button key={m} type="button" role="tab" aria-selected={mode === m} onClick={() => { setMode(m); setError('') }}
+                  className={`py-2 rounded-lg transition-colors ${mode === m ? 'bg-white text-navy-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}>
+                  {m === 'staff' ? 'Staff' : 'Student'}
+                </button>
+              ))}
+            </div>
 
             <form onSubmit={handleSubmit} className="space-y-5">
               {error && (
@@ -128,6 +156,26 @@ export default function Login() {
                 </div>
               )}
 
+              {mode === 'student' ? (
+                <>
+                  <div className="space-y-1.5">
+                    <label htmlFor="login-school" className="text-sm font-semibold text-gray-800">School code</label>
+                    <div className="relative">
+                      <School className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Input id="login-school" placeholder="On your login slip" value={schoolCode} onChange={(e) => setSchoolCode(e.target.value)}
+                        autoCapitalize="none" autoCorrect="off" className="pl-10 h-12 rounded-xl border-gray-200 focus-visible:ring-navy-500" required />
+                    </div>
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="login-student-id" className="text-sm font-semibold text-gray-800">Student ID</label>
+                    <div className="relative">
+                      <IdCard className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-400" />
+                      <Input id="login-student-id" placeholder="Your GR number, e.g. GR-0012" value={studentLoginId} onChange={(e) => setStudentLoginId(e.target.value)}
+                        autoCapitalize="none" autoCorrect="off" className="pl-10 h-12 rounded-xl border-gray-200 focus-visible:ring-navy-500" required />
+                    </div>
+                  </div>
+                </>
+              ) : (
               <div className="space-y-1.5">
                 <label htmlFor="login-email" className="text-sm font-semibold text-gray-800">Email address</label>
                 <div className="relative">
@@ -143,6 +191,8 @@ export default function Login() {
                   />
                 </div>
               </div>
+
+              )}
 
               <div className="space-y-1.5">
                 <label htmlFor="login-password" className="text-sm font-semibold text-gray-800">Password</label>
@@ -177,6 +227,9 @@ export default function Login() {
                   />
                   <span className="text-gray-600">Remember me</span>
                 </label>
+                {mode === 'student' ? (
+                  <span className="text-xs text-gray-500">Forgot your password? Ask your class teacher.</span>
+                ) : (
                 <button
                   type="button"
                   onClick={() => { setShowForgot(true); setForgotEmail(email); setForgotSent(false); }}
@@ -184,6 +237,7 @@ export default function Login() {
                 >
                   Forgot password?
                 </button>
+                )}
               </div>
 
               <Button

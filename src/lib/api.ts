@@ -32,7 +32,12 @@ api.interceptors.request.use((config) => {
 api.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // A 401 from the sign-in forms themselves is a wrong password, not an
+    // expired session - let the form show the message instead of reloading
+    // the login page (which wiped the error before anyone could read it).
+    const url = String(error.config?.url || '');
+    const isSignIn = /\/auth\/(student-)?login$/.test(url);
+    if (error.response?.status === 401 && !isSignIn) {
       localStorage.removeItem('eldermin_token');
       localStorage.removeItem('eldermin_user');
       window.location.href = '/login';

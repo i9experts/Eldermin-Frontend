@@ -66,6 +66,15 @@ const authService = {
     return data;
   },
 
+  /** Student portal sign-in: school code + Student ID (GR / admission no.) + password. */
+  async studentLogin(payload: { schoolCode: string; studentId: string; password: string }): Promise<AuthResponse> {
+    const { data } = await api.post<AuthResponse>('/auth/student-login', payload);
+    localStorage.setItem('eldermin_token', data.accessToken);
+    localStorage.setItem('eldermin_user', JSON.stringify(data.user));
+    if (data.institution) localStorage.setItem('eldermin_institution', JSON.stringify(data.institution));
+    return data;
+  },
+
   async getMe() {
     const { data } = await api.get('/auth/me');
     return data;

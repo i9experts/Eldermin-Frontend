@@ -12,6 +12,7 @@ interface AuthContextType {
   isLoading: boolean;
   login: (email: string, password: string, slug?: string) => Promise<{ role: string }>;
   loginWithToken: (token: string, slug: string) => Promise<void>;
+  loginStudent: (schoolCode: string, studentId: string, password: string) => Promise<{ role: string }>;
   logout: () => void;
   hasModule: (moduleName: string) => boolean;
   /**
@@ -60,6 +61,13 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       return { role: response.user.role };
     }
 
+    setUser(response.user);
+    setInstitution(response.institution);
+    return { role: response.user.role };
+  };
+
+  const loginStudent = async (schoolCode: string, studentId: string, password: string) => {
+    const response: any = await authService.studentLogin({ schoolCode, studentId, password });
     setUser(response.user);
     setInstitution(response.institution);
     return { role: response.user.role };
@@ -116,6 +124,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       isLoading,
       login,
       loginWithToken,
+      loginStudent,
       logout,
       hasModule,
       canAccess,

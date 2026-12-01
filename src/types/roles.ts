@@ -69,6 +69,9 @@ export type Permission =
   // Apps / Marketplace
   | 'apps:view'
   | 'apps:manage'
+  // Report Center & custom report builder (which datasets a role can
+  // query is decided server-side, per dataset and field)
+  | 'reports:view'
   // Report Templates
   | 'report-templates:view'
   | 'report-templates:manage'
@@ -87,6 +90,7 @@ export type Permission =
 // Map each role to the set of permissions it has
 export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   [UserRole.SuperAdmin]: [
+    'reports:view',
     'dashboard:view',
     'institution:view', 'institution:manage',
     'governance:view', 'governance:manage',
@@ -121,6 +125,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
   // this went unnoticed through extensive prior QA). Full owner-level
   // access, matching Admin.
   institution_owner: [
+    'reports:view',
     'dashboard:view',
     'institution:view', 'institution:manage',
     'governance:view', 'governance:manage',
@@ -143,6 +148,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'events:view', 'events:manage',
   ],
   [UserRole.Admin]: [
+    'reports:view',
     'dashboard:view',
     'institution:view', 'institution:manage',
     'governance:view', 'governance:manage',
@@ -165,6 +171,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'events:view', 'events:manage',
   ],
   [UserRole.Principal]: [
+    'reports:view',
     'dashboard:view',
     'institution:view',
     'governance:view',
@@ -203,6 +210,7 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'attendance:self',
   ],
   [UserRole.FinanceOfficer]: [
+    'reports:view',
     'dashboard:view',
     'finance:view', 'finance:manage',
     'procurement:view', 'procurement:manage',
@@ -212,10 +220,90 @@ export const ROLE_PERMISSIONS: Record<string, Permission[]> = {
     'events:view', 'events:manage',
   ],
   [UserRole.HROfficer]: [
+    'reports:view',
     'dashboard:view',
     'hr:view', 'hr:manage',
     'teaching:view',
     'apps:view',
+    'school-calendar:view',
+    'events:view',
+  ],
+  // ── Staff roles created from HR (Staff → ERP role) ──────────────────
+  // These are the role names the backend actually issues at login
+  // (UserRole in eldermin-backend/src/auth/roles.enum.ts). They were
+  // missing here, so roleHasPermission() denied every check for them and
+  // a vice principal, coordinator, finance/HR manager, librarian or
+  // support staff member signed in to an empty app unless the school had
+  // given them a custom role. Each mirrors that role's backend grants in
+  // permissions.matrix.ts, so no page is offered that the API would refuse.
+  vice_principal: [
+    'reports:view',
+    'dashboard:view',
+    'institution:view',
+    'documents:view',
+    'teaching:view', 'teaching:manage',
+    'campus:view',
+    'students:view', 'students:manage',
+    'academics:view', 'academics:manage',
+    'assessments:view', 'assessments:manage',
+    'behaviour:view', 'behaviour:manage',
+    'analytics:view',
+    'apps:view',
+    'report-templates:view',
+    'early-years:view', 'early-years:manage',
+    'school-calendar:view', 'school-calendar:manage',
+    'events:view', 'events:manage',
+  ],
+  academic_coordinator: [
+    'reports:view',
+    'dashboard:view',
+    'documents:view',
+    'teaching:view', 'teaching:manage',
+    'students:view',
+    'academics:view', 'academics:manage',
+    'assessments:view', 'assessments:manage',
+    'analytics:view',
+    'apps:view',
+    'report-templates:view',
+    'early-years:view', 'early-years:manage',
+    'school-calendar:view',
+    'events:view',
+  ],
+  // Same as Finance Officer, which is this role under its older name.
+  finance_manager: [
+    'reports:view',
+    'dashboard:view',
+    'documents:view',
+    'finance:view', 'finance:manage',
+    'procurement:view', 'procurement:manage',
+    'apps:view',
+    'report-templates:view', 'report-templates:manage',
+    'school-calendar:view',
+    'events:view', 'events:manage',
+  ],
+  // Same as HR Officer, minus Teaching (the backend gives hr_manager no teaching access).
+  hr_manager: [
+    'reports:view',
+    'dashboard:view',
+    'documents:view', 'documents:manage',
+    'hr:view', 'hr:manage',
+    'apps:view',
+    'school-calendar:view',
+    'events:view',
+  ],
+  // Library lives under Academics (sub-module 'library'); its API is open to all staff.
+  librarian: [
+    'dashboard:view',
+    'documents:view', 'documents:manage',
+    'students:view',
+    'academics:view',
+    'apps:view',
+    'school-calendar:view',
+    'events:view',
+  ],
+  support_staff: [
+    'dashboard:view',
+    'campus:view',
     'school-calendar:view',
     'events:view',
   ],

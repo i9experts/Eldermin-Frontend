@@ -37,6 +37,7 @@ import {
   ShareableLinkModal,
 } from './modals';
 import { useLeadStats, useAdmissionDashboard } from '../../hooks/useAdmissions';
+import { initialTab } from "../../lib/initialTab";
 
 // ── Tab Config ────────────────────────────────────────────────
 // Static scaffolding (labels/icons/descriptions never change at runtime);
@@ -99,7 +100,7 @@ const DEFAULT_MODAL: ModalState = {
 // MAIN COMPONENT
 // ============================================================
 const AdmissionLifecycle: React.FC = () => {
-  const [activeTab, setActiveTab] = useState<TabKey>('dashboard');
+  const [activeTab, setActiveTab] = useState<TabKey>(() => initialTab(TAB_META.map(t => t.key), 'dashboard'));
   const [modals, setModals] = useState<ModalState>(DEFAULT_MODAL);
   const [selectedLead, setSelectedLead] = useState<Lead | null>(null);
   const [selectedApplicant, setSelectedApplicant] = useState<Applicant | null>(null);
