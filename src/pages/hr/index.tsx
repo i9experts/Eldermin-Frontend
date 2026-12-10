@@ -13,6 +13,7 @@ import {
   MessageSquareWarning, NotebookPen, Receipt, IdCard, Grid3x3,
 } from "lucide-react";
 import hrService from "../../services/hr.service";
+import pdfApi from "../../services/pdf.api";
 import StaffReportsTab from "./tabs/StaffReportsTab";
 import IdCardModal from "../id-cards/IdCardModal";
 import { CampusDropdown } from "../teaching/tabs/shared";
@@ -8350,6 +8351,48 @@ function PayrollTab() {
   const sV: Record<string, BadgeVariant> = { draft: 'gray', processing: 'blue', completed: 'green', approved: 'green', paid: 'green', cancelled: 'red' };
   const fmt = (n: number) => Number(n || 0).toLocaleString();
 
+  // Payroll register PDF for one run - every payslip on the run with its
+  // basic/allowances/gross/deductions/net, plus a totals row, rendered on
+  // the school letterhead by the generic /pdf/tabular-report endpoint (the
+  // same one Staff Reports uses), so it needs no payroll-specific backend.
+  const [pdfRunId, setPdfRunId] = useState<string | null>(null);
+  const downloadRunPdf = async (r: any) => {
+    setPdfRunId(r._id);
+    try {
+      const payslips = (await qc.fetchQuery({
+        queryKey: ['payslips', 'run', r._id],
+        queryFn: () => hrService.getPayslips({ payrollRunId: r._id }),
+      })) as any[];
+      const period = r.periodLabel || `${r.month}/${r.year}`;
+      const n = (v: any) => Number(v || 0);
+      const sorted = [...payslips].sort((a, b) => String(a.staffName || '').localeCompare(String(b.staffName || '')));
+      const tot = { basic: 0, allow: 0, gross: 0, ded: 0, net: 0 };
+      const rows: (string | number)[][] = sorted.map((p, i) => {
+        const basic = n(p.basicSalary), gross = n(p.grossSalary), ded = n(p.totalDeductions), net = n(p.netSalary);
+        const allow = Math.max(0, gross - basic);
+        tot.basic += basic; tot.allow += allow; tot.gross += gross; tot.ded += ded; tot.net += net;
+        return [
+          i + 1, p.staffName || '—', p.employeeId || '—', p.designation || '—',
+          fmt(basic), fmt(allow), fmt(gross), fmt(ded), fmt(net),
+          `${n(p.presentDays)}P / ${n(p.absentDays)}A`, p.status || r.status,
+        ];
+      });
+      if (rows.length) rows.push(['', 'TOTAL', '', '', fmt(tot.basic), fmt(tot.allow), fmt(tot.gross), fmt(tot.ded), fmt(tot.net), '', '']);
+      const blob = await pdfApi.generateTabularReportPdf({
+        title: `Payroll Register - ${period}`,
+        subtitle: `Status: ${String(r.status).charAt(0).toUpperCase()}${String(r.status).slice(1)} · ${sorted.length} employee${sorted.length === 1 ? '' : 's'}`,
+        filterSummary: `Gross ${fmt(tot.gross)} · Deductions ${fmt(tot.ded)} · Net ${fmt(tot.net)}`,
+        columns: ['#', 'Employee', 'Emp. ID', 'Designation', 'Basic', 'Allowances', 'Gross', 'Deductions', 'Net Salary', 'Attendance', 'Status'],
+        rows,
+      });
+      pdfApi.downloadBlob(blob, `payroll-${String(period).toLowerCase().replace(/[^a-z0-9]+/g, '-')}.pdf`);
+    } catch (err: any) {
+      toast.error(err?.response?.data?.message || 'Failed to generate payroll PDF');
+    } finally {
+      setPdfRunId(null);
+    }
+  };
+
   const previewRecompute = async () => {
     try {
       const result = await hrService.recomputePayslipTotals(true);
@@ -8418,7 +8461,12 @@ function PayrollTab() {
                           </>
                         )}
                         {(r.status === 'completed' || r.status === 'approved' || r.status === 'paid') && (
-                          <Btn onClick={() => setPreviewRun(r)}>Preview</Btn>
+                          <>
+                            <Btn onClick={() => setPreviewRun(r)}>Preview</Btn>
+                            <Btn onClick={() => downloadRunPdf(r)} disabled={pdfRunId === r._id}>
+                              {pdfRunId === r._id ? 'Preparing…' : 'Download PDF'}
+                            </Btn>
+                          </>
                         )}
                         {r.status === 'completed' && <Btn variant="primary" onClick={() => statusMut.mutate({ id: r._id, status: 'approved' })}>Approve</Btn>}
                         {r.status === 'approved' && (
