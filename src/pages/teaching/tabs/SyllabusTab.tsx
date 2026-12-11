@@ -483,9 +483,18 @@ export function TeachingSyllabusTab() {
     queryKey: ['syllabi-teaching'],
     queryFn: () => syllabusService.getAll(),
   });
-  const list: any[] = (Array.isArray(rawList) ? rawList : (rawList as any)?.data ?? [])
-    .filter((s: any) => !filterGrade || s.gradeLevel === filterGrade)
-    .filter((s: any) => !filterTrack || s.trackStatus === filterTrack);
+  // Grade options come from the syllabi themselves: each school names its
+  // classes its own way ("Class 1", "KG", "Grade 1"), so a fixed
+  // "Grade 1..12" list never matched anything. Natural sort keeps
+  // "Class 2" before "Class 10". A syllabus with no stored trackStatus
+  // shows as Not Started, so the status filter treats it the same way.
+  const allSyllabi: any[] = Array.isArray(rawList) ? rawList : (rawList as any)?.data ?? [];
+  const gradeOptions = Array.from(new Set(allSyllabi.map((s: any) => String(s.gradeLevel || '').trim()).filter(Boolean)))
+    .sort((a, b) => a.localeCompare(b, undefined, { numeric: true, sensitivity: 'base' }));
+  const trackOf = (s: any) => (s.trackStatus && TRACK_STATUS_STYLE[s.trackStatus] ? s.trackStatus : 'not_started');
+  const list: any[] = allSyllabi
+    .filter((s: any) => !filterGrade || String(s.gradeLevel || '').trim().toLowerCase() === filterGrade.toLowerCase())
+    .filter((s: any) => !filterTrack || trackOf(s) === filterTrack);
 
   const markTopicMut = useMutation({
     mutationFn: (vars: { id: string; unitNo: number; topicNo: number; isCovered: boolean }) =>
@@ -596,7 +605,7 @@ export function TeachingSyllabusTab() {
           className="px-3 py-1.5 text-sm border border-slate-200 rounded-lg bg-white focus:outline-none focus:ring-2 focus:ring-[#0C447C]"
         >
           <option value="">All Grades</option>
-          {['Grade 1','Grade 2','Grade 3','Grade 4','Grade 5','Grade 6','Grade 7','Grade 8','Grade 9','Grade 10','Grade 11','Grade 12'].map(g => (
+          {gradeOptions.map(g => (
             <option key={g} value={g}>{g}</option>
           ))}
         </select>
@@ -619,6 +628,18 @@ export function TeachingSyllabusTab() {
 
       {isLoading ? (
         <div className="flex items-center justify-center py-16 text-slate-400 gap-2"><Spin /> Loading syllabi…</div>
+      ) : list.length === 0 && allSyllabi.length > 0 ? (
+        <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-16 text-center">
+          <div className="text-5xl mb-4">🔍</div>
+          <div className="font-semibold text-slate-700 text-lg mb-1">No syllabi match these filters</div>
+          <div className="text-sm text-slate-400 mb-5">
+            {allSyllabi.length} syllab{allSyllabi.length === 1 ? 'us is' : 'i are'} designed, but none for{' '}
+            {[filterGrade, filterTrack && TRACK_STATUS_STYLE[filterTrack]?.label].filter(Boolean).join(' · ')}
+          </div>
+          <button onClick={() => { setFilterGrade(''); setFilterTrack(''); }} className="inline-block px-4 py-2 bg-[#0C447C] text-white text-sm font-medium rounded-lg hover:bg-[#0b3d6e] transition-colors">
+            Clear filters
+          </button>
+        </div>
       ) : list.length === 0 ? (
         <div className="bg-white rounded-xl border border-slate-100 shadow-sm p-16 text-center">
           <div className="text-5xl mb-4">📚</div>
