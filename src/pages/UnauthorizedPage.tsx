@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { ShieldOff, PackageX } from 'lucide-react';
+import { usePageMeta } from '@/lib/usePageMeta';
 
 /**
  * 403 Unauthorized page — shown when a user is authenticated but either
@@ -8,6 +9,7 @@ import { ShieldOff, PackageX } from 'lucide-react';
  * their school hasn't had this module activated by Super Admin.
  */
 export default function UnauthorizedPage() {
+  usePageMeta({ title: 'Access denied', noindex: true });
   const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const isModuleReason = searchParams.get('reason') === 'module';

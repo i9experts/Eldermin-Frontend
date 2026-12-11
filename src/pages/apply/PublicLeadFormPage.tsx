@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { useQuery, useMutation } from '@tanstack/react-query';
 import leadCaptureFormService, { PublicLeadFormSubmission } from '../../services/leadCaptureForm.service';
+import { usePageMeta } from '@/lib/usePageMeta';
 
 // Public, unauthenticated admission-inquiry form - reached only via a
 // school's own shareable link (see Admissions → Leads → "Get Shareable
@@ -19,6 +20,7 @@ export default function PublicLeadFormPage() {
     enabled: !!token,
     retry: false,
   });
+  usePageMeta({ title: data?.schoolName ? `Admission inquiry · ${data.schoolName}` : 'Admission inquiry', noindex: true });
 
   const [form, setForm] = useState({
     firstName: '', lastName: '', phone: '', email: '',

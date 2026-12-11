@@ -9,8 +9,10 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { Handshake, Loader2 } from 'lucide-react';
 import { resellerPortalLogin } from '../../services/resellerPortalAuth';
+import { usePageMeta } from '@/lib/usePageMeta';
 
 const Login: React.FC = () => {
+  usePageMeta({ title: 'Partner sign in', description: 'Sign in to the Eldermin partner portal.' });
   const navigate = useNavigate();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

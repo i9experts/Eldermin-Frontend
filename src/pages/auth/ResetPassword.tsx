@@ -6,8 +6,10 @@ import { Input } from '@/components/ui/input'
 import { Card, CardContent, CardHeader } from '@/components/ui/card'
 import toast from 'react-hot-toast'
 import authService from '../../services/auth.service'
+import { usePageMeta } from '@/lib/usePageMeta';
 
 export default function ResetPassword() {
+  usePageMeta({ title: 'Reset password', noindex: true });
   const [searchParams] = useSearchParams()
   const token = searchParams.get('token') || ''
   const [password, setPassword] = useState('')

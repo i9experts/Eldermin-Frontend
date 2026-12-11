@@ -3,6 +3,7 @@ import { useParams } from 'react-router-dom';
 import { toast } from 'react-hot-toast';
 import { usePublicEvent, useCheckout } from '../hooks';
 import { SeatGrid, SeatLegend } from '../seat-picker';
+import { usePageMeta } from '@/lib/usePageMeta';
 
 function money(n: number) {
   return `₹${Number(n || 0).toLocaleString('en-IN')}`;
@@ -12,6 +13,10 @@ export default function EventPublicPage() {
   const { schoolSlug, eventSlug } = useParams<{ schoolSlug: string; eventSlug: string }>();
   const { data: event, isLoading, error } = usePublicEvent(schoolSlug, eventSlug);
   const checkoutMut = useCheckout(schoolSlug as string, event?._id);
+  usePageMeta({
+    title: event?.title,
+    description: event ? [event.title, event.sessions?.[0]?.startAt && new Date(event.sessions[0].startAt).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' }), event.venueName].filter(Boolean).join(' · ') : undefined,
+  });
 
   const [qty, setQty] = useState<Record<string, number>>({});
   const [seatsByType, setSeatsByType] = useState<Record<string, string[]>>({});

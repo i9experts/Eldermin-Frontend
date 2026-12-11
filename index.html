@@ -2,15 +2,37 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <link rel="icon" type="image/svg+xml" href="/vite.svg" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Eldermin</title>
+    <title>Eldermin · School Management System</title>
+    <meta name="description" content="Eldermin is a school management system: admissions, fees, attendance, academics, HR and parent communication in one place. Sign in to your school workspace." />
+    <meta name="theme-color" content="#082744" />
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="icon" type="image/png" sizes="192x192" href="/favicon-192.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <!-- Link previews (WhatsApp, Facebook, LinkedIn, X). These services
+         read only this HTML and never run the app, so these defaults are
+         what every shared Eldermin link shows. __SITE_URL__ is filled in
+         at build time (vite.config.ts) because og:image must be absolute. -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Eldermin" />
+    <meta property="og:title" content="Eldermin · School Management System" />
+    <meta property="og:description" content="Elevate. Administer. Excel. Admissions, fees, attendance, academics, HR and parent communication in one place." />
+    <meta property="og:image" content="__SITE_URL__/og-image.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="Eldermin - Elevate. Administer. Excel." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:image" content="__SITE_URL__/og-image.png" />
     <!-- Used by the Class Diary rich-text editor's Urdu font toggle
          (RichTextEditor.tsx) so Urdu/Arabic text shapes correctly (joined
-         letters) while a teacher is typing, not just in the downloaded PDF. -->
+         letters) while a teacher is typing, not just in the downloaded PDF.
+         Loaded without blocking the first paint (media="print" then
+         swapped to "all" once it arrives): most pages never show Urdu, and
+         the login page should not wait on a large calligraphy font. -->
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&display=swap" rel="stylesheet" />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&display=swap" rel="stylesheet" media="print" onload="this.media='all'" />
+    <noscript><link href="https://fonts.googleapis.com/css2?family=Noto+Nastaliq+Urdu:wght@400..700&display=swap" rel="stylesheet" /></noscript>
     <!-- Google Analytics (GA4) - loaded only when VITE_GA4_MEASUREMENT_ID is
          set at build time (Vite substitutes the %VITE_...% token from the
          env; an unset var becomes an empty string, so this is a safe no-op
