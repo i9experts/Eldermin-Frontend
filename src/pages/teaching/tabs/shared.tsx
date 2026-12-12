@@ -5,6 +5,7 @@ import teachingService from '../../../services/teaching.service';
 import hrService from '../../../services/hr.service';
 import organizationService from '../../../services/organization.service';
 import academicsService from '../../../services/academics.service';
+import { vh } from '@/lib/viewport';
 
 // ─── CONSTANTS ────────────────────────────────────────────────────────────────
 
@@ -46,7 +47,7 @@ export function ModalShell({
 }) {
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className={`bg-white rounded-2xl shadow-2xl w-full ${maxWidth} flex flex-col`} style={{ maxHeight: '92vh' }}>
+      <div className={`bg-white rounded-2xl shadow-2xl w-full ${maxWidth} flex flex-col`} style={{ maxHeight: vh(92) }}>
         {/* Navy header */}
         <div className="bg-[#0C447C] rounded-t-2xl px-5 py-4 shrink-0">
           <div className="flex items-center justify-between">

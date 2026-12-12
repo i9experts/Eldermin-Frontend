@@ -7,8 +7,10 @@
 // so the token never lingers in browser history past this one load.
 // ============================================================
 import { useEffect, useState } from 'react';
+import { usePageMeta } from '@/lib/usePageMeta';
 
 export default function ImpersonateHandoffPage() {
+  usePageMeta({ title: 'Signing in', noindex: true });
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {

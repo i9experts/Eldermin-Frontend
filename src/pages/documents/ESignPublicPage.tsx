@@ -4,6 +4,7 @@ import { useQuery, useMutation } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import signaturesService from "../../services/signatures.service";
 import { SignaturePad } from "../../components/ui/SignaturePad";
+import { usePageMeta } from "@/lib/usePageMeta";
 
 function formatDate(d?: string) {
   if (!d) return "";
@@ -24,6 +25,7 @@ export default function ESignPublicPage() {
     enabled: !!token,
     retry: false,
   });
+  usePageMeta({ title: "Sign document", noindex: true });
 
   const [signerName, setSignerName] = useState("");
   const [designation, setDesignation] = useState("");

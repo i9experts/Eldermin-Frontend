@@ -6,11 +6,13 @@ import { Input } from '@/components/ui/input'
 import toast from 'react-hot-toast'
 import { useAuth } from '../../contexts/AuthContext'
 import authService from '../../services/auth.service'
+import { usePageMeta } from '@/lib/usePageMeta';
 
 const DEMO_EMAIL = 'admin@demo-school.com'
 const DEMO_PASSWORD = 'Admin@1234'
 
 export default function Login() {
+  usePageMeta({ title: 'Sign in · Eldermin School Management System', description: 'Sign in to your Eldermin school workspace: staff, teachers and students.' })
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
   const [showPassword, setShowPassword] = useState(false)

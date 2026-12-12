@@ -144,7 +144,7 @@ function CreateDiaryModal({ onClose, entry, duplicateFrom }: { onClose: () => vo
       <div className="p-6">
         <FormSection title="Teacher & Class">
           <TeacherDropdown value={selectedTeacher} onSelect={handleTeacherSelect} />
-          <div className="grid grid-cols-4 gap-3 mt-3">
+          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-3">
             <CampusDropdown
               value={form.campusId}
               onChange={(v) => setForm((prev) => ({ ...prev, campusId: v, gradeLevel: '', sectionName: '' }))}
@@ -213,7 +213,7 @@ function CreateDiaryModal({ onClose, entry, duplicateFrom }: { onClose: () => vo
                     placeholder="Brief description of the period (optional)"
                   />
                 </div>
-                <div className="grid grid-cols-2 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
                     <label className={labelCls}>Classwork</label>
                     <RichTextEditor
@@ -243,7 +243,9 @@ function CreateDiaryModal({ onClose, entry, duplicateFrom }: { onClose: () => vo
           </button>
         </FormSection>
 
-        <div className="flex items-center justify-end gap-3 pt-4 border-t border-slate-100">
+        {/* Pinned to the bottom of the scrolling form, so Save is always in
+            view on a phone without scrolling past every period first. */}
+        <div className="sticky bottom-0 -mx-6 -mb-6 px-6 py-4 bg-white flex items-center justify-end gap-3 border-t border-slate-100 rounded-b-2xl">
           <button onClick={onClose} type="button"
             className="px-4 py-2 text-sm font-medium text-slate-600 border border-slate-200 rounded-lg hover:bg-slate-50 transition-colors">
             Cancel

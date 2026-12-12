@@ -3,6 +3,7 @@ import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
 import * as complaintsApi from "../../services/complaints.api";
 import { StudentSelect } from "../../components/ui/StudentSelect";
+import { vh } from '@/lib/viewport';
 
 const STATUS_STYLE: Record<string, string> = {
   open: "bg-amber-50 text-amber-700 border-amber-200",
@@ -55,7 +56,7 @@ function NewCaseModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col" style={{ maxHeight: "92vh" }}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col" style={{ maxHeight: vh(92) }}>
         <div className="bg-[#0C447C] rounded-t-2xl px-5 py-4 flex items-center justify-between">
           <h2 className="font-bold text-white">Raise New Case</h2>
           <button onClick={onClose} className="text-white/70 hover:text-white">✕</button>
@@ -230,7 +231,7 @@ function CaseTypesModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col" style={{ maxHeight: "92vh" }}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl flex flex-col" style={{ maxHeight: vh(92) }}>
         <div className="bg-[#0C447C] rounded-t-2xl px-5 py-4 flex items-center justify-between">
           <div>
             <h2 className="font-bold text-white">Case Types &amp; SLA Setup</h2>
