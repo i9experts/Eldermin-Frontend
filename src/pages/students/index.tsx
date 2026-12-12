@@ -34,6 +34,7 @@ import ParentEngagementTab from './ParentEngagementTab'
 import HygieneTab from './HygieneTab'
 import RestrictedParentsTab from './RestrictedParentsTab'
 import LeaveRequestsTab from './LeaveRequestsTab'
+import { vh } from '@/lib/viewport';
 
 // ─── TYPES ────────────────────────────────────────────────────────────────────
 type TabId = 'dashboard' | 'students' | 'guardians' | 'families' | 'attendance' | 'engagement' | 'hygiene' | 'leaveRequests' | 'parentAccess'
@@ -1521,7 +1522,7 @@ function EnrollmentWizard({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden" style={{ width:'90vw', height:'90vh', maxWidth:'1200px' }}>
+      <div className="bg-white rounded-2xl shadow-2xl flex flex-col overflow-hidden" style={{ width:'90vw', height:vh(90), maxWidth:'1200px' }}>
         {/* Header */}
         <div className="bg-[#0C447C] px-6 py-4 shrink-0">
           <div className="flex items-center justify-between mb-4">
@@ -1640,7 +1641,7 @@ function ManageCustomFieldsModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col" style={{ maxHeight:'85vh' }}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col" style={{ maxHeight:vh(85) }}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-[#0C447C] rounded-t-2xl shrink-0">
           <div>
             <h2 className="font-bold text-white text-sm">Manage Enrollment Fields</h2>
@@ -1875,7 +1876,7 @@ function BulkImportModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col" style={{ maxHeight: '90vh' }}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-3xl flex flex-col" style={{ maxHeight: vh(90) }}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-[#0C447C] rounded-t-2xl shrink-0">
           <div>
             <h2 className="font-bold text-white text-sm">Bulk Import Students</h2>
@@ -2668,7 +2669,7 @@ function PrintReportModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col" style={{ maxHeight: '85vh' }}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col" style={{ maxHeight: vh(85) }}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-[#0C447C] rounded-t-2xl shrink-0">
           <div>
             <h2 className="font-bold text-white text-sm">Print Student List Report</h2>
@@ -2790,7 +2791,7 @@ function GrRegisterModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div className="fixed inset-0 bg-black/50 z-50 flex items-center justify-center p-4">
-      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col" style={{ maxHeight: '85vh' }}>
+      <div className="bg-white rounded-2xl shadow-2xl w-full max-w-lg flex flex-col" style={{ maxHeight: vh(85) }}>
         <div className="flex items-center justify-between px-5 py-4 border-b border-slate-100 bg-[#0C447C] rounded-t-2xl shrink-0">
           <div>
             <h2 className="font-bold text-white text-sm">GR Register</h2>

@@ -13,6 +13,7 @@ import { ModuleHeader } from '../../components/layout/ModuleHeader';
 import { TabBar } from '../../components/layout/TabBar';
 import { useAuth } from '../../contexts/AuthContext';
 import LibraryTab from './library';
+import { vh } from '@/lib/viewport';
 
 const TABS = [
   { id: 'dashboard', label: 'Dashboard',               icon: LayoutDashboard },
@@ -255,7 +256,7 @@ function AddSubjectModal({ onClose }: { onClose: () => void }) {
   });
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ background: '#fff', borderRadius: '12px', width: '580px', maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius: '12px', width: '580px', maxWidth: '95vw', maxHeight: vh(85), overflowY: 'auto' }}>
         <div style={{ background: '#0C447C', color: '#fff', padding: '16px 20px', borderRadius: '12px 12px 0 0', display: 'flex', justifyContent: 'space-between' }}>
           <div style={{ fontWeight: 600 }}>Add Subject</div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>×</button>
@@ -346,7 +347,7 @@ function AddCurriculumModal({ subjects, onClose }: { subjects: any[]; onClose: (
   });
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ background: '#fff', borderRadius: '12px', width: '520px', maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius: '12px', width: '520px', maxWidth: '95vw', maxHeight: vh(85), overflowY: 'auto' }}>
         <div style={{ background: '#0C447C', color: '#fff', padding: '16px 20px', borderRadius: '12px 12px 0 0', display: 'flex', justifyContent: 'space-between' }}>
           <div style={{ fontWeight: 600 }}>Create Curriculum</div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>×</button>
@@ -494,7 +495,7 @@ function EditSubjectModal({ subject, onClose }: { subject: any; onClose: () => v
   });
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ background: '#fff', borderRadius: '12px', width: '580px', maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius: '12px', width: '580px', maxWidth: '95vw', maxHeight: vh(85), overflowY: 'auto' }}>
         <div style={{ background: '#0C447C', color: '#fff', padding: '16px 20px', borderRadius: '12px 12px 0 0', display: 'flex', justifyContent: 'space-between' }}>
           <div style={{ fontWeight: 600 }}>Edit Subject</div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>×</button>
@@ -606,7 +607,7 @@ function AssignToClassModal({
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ background: '#fff', borderRadius: '12px', width: '480px', maxWidth: '95vw', maxHeight: '85vh', display: 'flex', flexDirection: 'column' }}>
+      <div style={{ background: '#fff', borderRadius: '12px', width: '480px', maxWidth: '95vw', maxHeight: vh(85), display: 'flex', flexDirection: 'column' }}>
         <div style={{ background: '#0C447C', color: '#fff', padding: '16px 20px', borderRadius: '12px 12px 0 0', display: 'flex', justifyContent: 'space-between', flexShrink: 0 }}>
           <div>
             <div style={{ fontWeight: 600 }}>{title}</div>
@@ -714,7 +715,7 @@ function SubjectGroupFormModal({
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ background: '#fff', borderRadius: '12px', width: '560px', maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius: '12px', width: '560px', maxWidth: '95vw', maxHeight: vh(85), overflowY: 'auto' }}>
         <div style={{ background: '#0C447C', color: '#fff', padding: '16px 20px', borderRadius: '12px 12px 0 0', display: 'flex', justifyContent: 'space-between' }}>
           <div style={{ fontWeight: 600 }}>{existing ? 'Edit Subject Group' : 'Create Subject Group'}</div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>×</button>
@@ -796,7 +797,7 @@ function ManageCategoriesModal({ onClose }: { onClose: () => void }) {
 
   return (
     <div style={{ position: 'fixed', inset: 0, background: 'rgba(0,0,0,0.5)', zIndex: 1000, display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-      <div style={{ background: '#fff', borderRadius: '12px', width: '520px', maxWidth: '95vw', maxHeight: '85vh', overflowY: 'auto' }}>
+      <div style={{ background: '#fff', borderRadius: '12px', width: '520px', maxWidth: '95vw', maxHeight: vh(85), overflowY: 'auto' }}>
         <div style={{ background: '#0C447C', color: '#fff', padding: '16px 20px', borderRadius: '12px 12px 0 0', display: 'flex', justifyContent: 'space-between' }}>
           <div style={{ fontWeight: 600 }}>Manage Subject Categories</div>
           <button onClick={onClose} style={{ background: 'none', border: 'none', color: '#fff', fontSize: '18px', cursor: 'pointer' }}>×</button>
@@ -1340,7 +1341,7 @@ function CreateSyllabusModal({ subjects, onClose }: { subjects: any[]; onClose: 
   });
   return (
     <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.5)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}}>
-      <div style={{background:'#fff',borderRadius:'12px',width:'600px',maxWidth:'95vw',maxHeight:'88vh',overflowY:'auto'}}>
+      <div style={{background:'#fff',borderRadius:'12px',width:'600px',maxWidth:'95vw',maxHeight:vh(88),overflowY:'auto'}}>
         <div style={{background:'#0C447C',color:'#fff',padding:'16px 20px',borderRadius:'12px 12px 0 0',display:'flex',justifyContent:'space-between'}}>
           <div style={{fontWeight:600}}>Create Syllabus</div>
           <button onClick={onClose} style={{background:'none',border:'none',color:'#fff',fontSize:'20px',cursor:'pointer'}}>×</button>
@@ -1753,7 +1754,7 @@ function SyllabusDetailModal({ syllabus, onClose }: { syllabus: any; onClose: ()
         </div>
 
         {/* Content */}
-        <div style={{padding:'16px',maxHeight:'65vh',overflowY:'auto'}}>
+        <div style={{padding:'16px',maxHeight:vh(65),overflowY:'auto'}}>
 
           {/* UNITS TAB */}
           {activeTab==='units'&&(
@@ -2349,7 +2350,7 @@ function SloTemplateFormModal({ subjects, existing, onClose }: { subjects: any[]
 
   return (
     <div style={{position:'fixed',inset:0,background:'rgba(0,0,0,0.5)',zIndex:1000,display:'flex',alignItems:'center',justifyContent:'center'}}>
-      <div style={{background:'#fff',borderRadius:'12px',width:'640px',maxWidth:'95vw',maxHeight:'88vh',overflowY:'auto'}}>
+      <div style={{background:'#fff',borderRadius:'12px',width:'640px',maxWidth:'95vw',maxHeight:vh(88),overflowY:'auto'}}>
         <div style={{background:'#0C447C',color:'#fff',padding:'16px 20px',borderRadius:'12px 12px 0 0',display:'flex',justifyContent:'space-between'}}>
           <div style={{fontWeight:600}}>{existing?'Edit':'New'} SLO Template</div>
           <button onClick={onClose} style={{background:'none',border:'none',color:'#fff',fontSize:'20px',cursor:'pointer'}}>×</button>
