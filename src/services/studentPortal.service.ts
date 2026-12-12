@@ -43,6 +43,15 @@ export interface Course {
   syllabusId: string; subjectName: string; teacherName?: string; term?: string; totalLessons: number; completedLessons: number; completionPct: number;
   units: { unitNo: number; unitName: string; topics: { topicNo: number; topicName: string; lessons: CourseLesson[] }[] }[];
 }
+/** A published syllabus with what has been covered in class (GET /student-portal/syllabus). */
+export interface SyllabusSubTopic { subTopicNo: number; subTopicName: string; isCovered: boolean; coveredDate: string | null }
+export interface SyllabusTopic { topicNo: number; topicName: string; pageFrom: number | null; pageTo: number | null; isCovered: boolean; coveredDate: string | null; subTopics: SyllabusSubTopic[] }
+export interface SyllabusCoverage {
+  syllabusId: string; subjectName: string; teacherName: string | null; term: string | null; academicYearLabel: string | null;
+  totalTopics: number; coveredTopics: number; coveragePct: number;
+  trackStatus: 'not_started' | 'on_track' | 'behind' | 'completed'; lastCoveredAt: string | null;
+  units: { unitNo: number; unitName: string; totalTopics: number; coveredTopics: number; topics: SyllabusTopic[] }[];
+}
 export interface Circular { _id: string; title: string; body: string; category?: string; priority?: string; attachmentUrls?: string[]; requiresAcknowledgment?: boolean; acknowledged?: boolean; effectiveDate?: string; createdAt: string }
 export interface CalendarEvent { _id: string; title: string; description?: string; category: string; startDate: string; endDate?: string }
 export interface DatesheetItem { _id: string; title: string; type: string; startDate: string; endDate?: string; subjects: { subject: string; date?: string; startTime?: string; duration?: number; totalMarks: number; venue?: string }[] }
@@ -63,6 +72,7 @@ const studentPortal = {
   startQuiz: (assessmentId: string, subject: string) => api.post<{ attempt: QuizAttempt; questions: QuizQuestion[] } | Suspended>('/student-portal/quizzes/start', { assessmentId, subject }).then((r) => r.data),
   submitQuiz: (attemptId: string, answers: { questionId: string; selectedOptionIndex?: number; textAnswer?: string }[]) =>
     api.post<QuizAttempt | Suspended>(`/student-portal/quizzes/${attemptId}/submit`, { answers }).then((r) => r.data),
+  syllabus: () => get<SyllabusCoverage[]>('syllabus'),
   courses: () => get<Course[]>('courses'),
   lessonProgress: (body: { syllabusId: string; unitNo: number; topicNo: number; lessonNo: number; status: string }) =>
     api.post('/student-portal/lessons/progress', body).then((r) => r.data),

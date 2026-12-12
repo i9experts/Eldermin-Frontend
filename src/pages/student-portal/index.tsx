@@ -2,24 +2,25 @@ import { useEffect, useState } from "react";
 import { Navigate, useNavigate } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { Home, CalendarDays, BookOpenCheck, Award, HelpCircle, GraduationCap, CalendarCheck, Megaphone, LogOut, KeyRound, X } from "lucide-react";
+import { Home, CalendarDays, BookOpenCheck, Award, HelpCircle, GraduationCap, ListChecks, CalendarCheck, Megaphone, LogOut, KeyRound, X } from "lucide-react";
 import { useAuth } from "../../contexts/AuthContext";
 import studentPortal, { isSuspended, type Me } from "../../services/studentPortal.service";
-import { TimetableSection, HomeworkSection, ResultsSection, QuizzesSection, CoursesSection, AttendanceSection, NoticesSection, Empty, fmtDate, todayPeriods } from "./sections";
+import { TimetableSection, HomeworkSection, ResultsSection, QuizzesSection, SyllabusSection, CoursesSection, AttendanceSection, NoticesSection, Empty, fmtDate, todayPeriods } from "./sections";
 
-type Tab = "home" | "timetable" | "homework" | "results" | "quizzes" | "courses" | "attendance" | "notices";
+type Tab = "home" | "timetable" | "homework" | "results" | "quizzes" | "syllabus" | "courses" | "attendance" | "notices";
 const TABS: { id: Tab; label: string; icon: any }[] = [
   { id: "home", label: "Home", icon: Home },
   { id: "timetable", label: "Timetable", icon: CalendarDays },
   { id: "homework", label: "Homework", icon: BookOpenCheck },
   { id: "results", label: "Results", icon: Award },
   { id: "quizzes", label: "Quizzes", icon: HelpCircle },
+  { id: "syllabus", label: "Syllabus", icon: ListChecks },
   { id: "courses", label: "Courses", icon: GraduationCap },
   { id: "attendance", label: "Attendance", icon: CalendarCheck },
   { id: "notices", label: "Notices", icon: Megaphone },
 ];
 
-/** The student portal: a student's own timetable, homework, results, quizzes, courses, attendance and notices. */
+/** The student portal: a student's own timetable, homework, results, quizzes, syllabus, courses, attendance and notices. */
 export default function StudentPortalPage() {
   const { user, isLoading, logout } = useAuth();
   const navigate = useNavigate();
@@ -67,6 +68,7 @@ export default function StudentPortalPage() {
         {tab === "homework" && <HomeworkSection />}
         {tab === "results" && <ResultsSection />}
         {tab === "quizzes" && <QuizzesSection />}
+        {tab === "syllabus" && <SyllabusSection />}
         {tab === "courses" && <CoursesSection />}
         {tab === "attendance" && <AttendanceSection />}
         {tab === "notices" && <NoticesSection />}
