@@ -1,8 +1,8 @@
 import { useMemo, useState } from "react";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import toast from "react-hot-toast";
-import { FileDown, CheckCircle2, Clock, Lock, ExternalLink, ChevronDown, ChevronRight, X } from "lucide-react";
-import studentPortal, { isSuspended, type Homework, type QuizItem, type ReportCard, type TermReportCard, type QuizQuestion, type QuizAttempt, type Timetable, type TimetablePeriod } from "../../services/studentPortal.service";
+import { FileDown, CheckCircle2, Clock, Lock, ExternalLink, ChevronDown, ChevronRight, X, Circle } from "lucide-react";
+import studentPortal, { isSuspended, type Homework, type QuizItem, type ReportCard, type TermReportCard, type QuizQuestion, type QuizAttempt, type Timetable, type TimetablePeriod, type SyllabusCoverage } from "../../services/studentPortal.service";
 
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 const DAY_NAMES = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
@@ -315,6 +315,87 @@ function QuizRunner({ data, onExit, onDone }: { data: { attempt: QuizAttempt; qu
 }
 
 // ── Courses ─────────────────────────────────────────────────────────────────
+// ── Syllabus (what's been covered in class) ─────────────────────────────────
+const TRACK: Record<SyllabusCoverage["trackStatus"], [string, string, string]> = {
+  completed: ["Completed", "bg-blue-50 text-blue-700", "bg-blue-500"],
+  on_track: ["On track", "bg-emerald-50 text-emerald-700", "bg-emerald-500"],
+  behind: ["Behind", "bg-red-50 text-red-700", "bg-red-500"],
+  not_started: ["Not started", "bg-slate-100 text-slate-600", "bg-slate-300"],
+};
+const pages = (t: { pageFrom: number | null; pageTo: number | null }) =>
+  t.pageFrom ? (t.pageTo && t.pageTo !== t.pageFrom ? `p. ${t.pageFrom}-${t.pageTo}` : `p. ${t.pageFrom}`) : "";
+
+export function SyllabusSection() {
+  const q = useQuery({ queryKey: ["sp", "syllabus"], queryFn: studentPortal.syllabus });
+  const [open, setOpen] = useState<string | null>(null);
+  if (q.isLoading) return <Loading />;
+  if (q.isError) return <Failed />;
+  const list = q.data ?? [];
+  if (!list.length) return <Panel><Empty text="Your school hasn't published a syllabus for your class yet." /></Panel>;
+  return (
+    <div className="space-y-3">
+      {list.map((s) => {
+        const [label, badge, bar] = TRACK[s.trackStatus] ?? TRACK.not_started;
+        const isOpen = open === s.syllabusId;
+        return (
+          <Panel key={s.syllabusId}>
+            <button onClick={() => setOpen(isOpen ? null : s.syllabusId)} className="w-full text-left p-4" aria-expanded={isOpen}>
+              <div className="flex items-center gap-3">
+                {isOpen ? <ChevronDown size={16} className="text-slate-400 shrink-0" /> : <ChevronRight size={16} className="text-slate-400 shrink-0" />}
+                <div className="flex-1 min-w-0">
+                  <p className="font-medium text-slate-800">{s.subjectName}</p>
+                  <p className="text-xs text-slate-500">
+                    {[s.teacherName, s.term].filter(Boolean).join(" · ")}{s.teacherName || s.term ? " · " : ""}{s.coveredTopics}/{s.totalTopics} topics covered
+                    {s.lastCoveredAt ? ` · last on ${fmtDate(s.lastCoveredAt)}` : ""}
+                  </p>
+                </div>
+                <span className={`text-[11px] font-medium rounded-full px-2 py-0.5 ${badge}`}>{label}</span>
+                <span className="text-sm font-semibold text-[#0C447C] w-10 text-right">{s.coveragePct}%</span>
+              </div>
+              <div className="h-1.5 bg-slate-100 rounded-full mt-2 overflow-hidden"><div className={`h-full ${bar}`} style={{ width: `${s.coveragePct}%` }} /></div>
+            </button>
+            {isOpen && (
+              <div className="px-4 pb-4 space-y-4">
+                {s.units.map((u) => (
+                  <div key={u.unitNo}>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500 mb-1.5">
+                      Unit {u.unitNo}: {u.unitName} <span className="normal-case font-normal text-slate-400">· {u.coveredTopics}/{u.totalTopics}</span>
+                    </p>
+                    <ul className="space-y-1">
+                      {u.topics.map((t) => (
+                        <li key={t.topicNo} className="rounded-lg border border-slate-100 px-3 py-2">
+                          <div className="flex items-start gap-2 text-sm">
+                            {t.isCovered ? <CheckCircle2 size={15} className="text-emerald-600 mt-0.5 shrink-0" /> : <Circle size={15} className="text-slate-300 mt-0.5 shrink-0" />}
+                            <span className={`flex-1 min-w-0 ${t.isCovered ? "text-slate-800" : "text-slate-600"}`}>
+                              {t.topicName}{pages(t) && <span className="text-xs text-slate-400"> · {pages(t)}</span>}
+                            </span>
+                            {t.isCovered && t.coveredDate && <span className="text-xs text-slate-400 shrink-0">{fmtDate(t.coveredDate)}</span>}
+                          </div>
+                          {t.subTopics.length > 0 && (
+                            <ul className="mt-1.5 ml-6 space-y-1">
+                              {t.subTopics.map((st) => (
+                                <li key={st.subTopicNo} className="flex items-center gap-2 text-xs">
+                                  {st.isCovered ? <CheckCircle2 size={13} className="text-emerald-600 shrink-0" /> : <Circle size={13} className="text-slate-300 shrink-0" />}
+                                  <span className="flex-1 min-w-0 text-slate-600">{st.subTopicName}</span>
+                                  {st.isCovered && st.coveredDate && <span className="text-slate-400">{fmtDate(st.coveredDate)}</span>}
+                                </li>
+                              ))}
+                            </ul>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                ))}
+              </div>
+            )}
+          </Panel>
+        );
+      })}
+    </div>
+  );
+}
+
 export function CoursesSection() {
   const qc = useQueryClient();
   const q = useQuery({ queryKey: ["sp", "courses"], queryFn: studentPortal.courses });
